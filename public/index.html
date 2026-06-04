@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apt - Real-Time DB Event Dashboard</title>
+  <meta name="description" content="A premium real-time database update viewer utilizing database triggers and WebSockets to stream changes without polling.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Styling -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="glass-bg-container">
+    <div class="blur-blob blob-1"></div>
+    <div class="blur-blob blob-2"></div>
+    <div class="blur-blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Apt <span>Sync</span></h1>
+          <p>Real-Time Database Propagation</p>
+        </div>
+      </div>
+      
+      <div class="status-panel">
+        <div id="connection-status" class="status-badge disconnected">
+          <span class="status-dot"></span>
+          <span class="status-text">Disconnected</span>
+        </div>
+        <div class="adapter-badge">
+          <i class="fa-solid fa-database"></i>
+          <span id="db-adapter-type">JSON DB</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card" id="stat-total">
+        <div class="stat-icon icon-total"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div class="stat-info">
+          <h3>Total Orders</h3>
+          <p class="stat-value" id="count-total">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-pending">
+        <div class="stat-icon icon-pending"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <div class="stat-info">
+          <h3>Pending</h3>
+          <p class="stat-value" id="count-pending">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-shipped">
+        <div class="stat-icon icon-shipped"><i class="fa-solid fa-truck-fast"></i></div>
+        <div class="stat-info">
+          <h3>Shipped</h3>
+          <p class="stat-value" id="count-shipped">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-delivered">
+        <div class="stat-icon icon-delivered"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-info">
+          <h3>Delivered</h3>
+          <p class="stat-value" id="count-delivered">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="main-layout">
+      
+      <!-- Left Column: Live Data Feed -->
+      <section class="content-panel main-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-table-list"></i> Live Orders Database</h2>
+          <div class="panel-actions">
+            <span class="feed-indicator"><span class="pulse-ring"></span>Live Stream Active</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="orders-table">
+            <thead>
+              <tr>
+                <th width="8%">ID</th>
+                <th width="27%">Customer</th>
+                <th width="30%">Product</th>
+                <th width="15%">Status</th>
+                <th width="20%">Updated At</th>
+              </tr>
+            </thead>
+            <tbody id="orders-list">
+              <!-- Orders injected here dynamically -->
+              <tr class="table-empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <p>Loading database state...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right Column: Control & Live Logs -->
+      <aside class="sidebar-layout">
+        
+        <!-- Order Mutation Controls -->
+        <section class="content-panel control-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-folder-plus"></i> Trigger DB Mutation</h3>
+          </div>
+          
+          <form id="create-order-form" class="mutation-form">
+            <div class="form-group">
+              <label for="customer_name">Customer Name</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="customer_name" required placeholder="e.g. Sarah Jenkins">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="product_name">Product Name</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <input type="text" id="product_name" required placeholder="e.g. Bluetooth Earbuds">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="initial_status">Initial Status</label>
+              <div class="input-wrapper select-wrapper">
+                <i class="fa-solid fa-tags"></i>
+                <select id="initial_status">
+                  <option value="pending">Pending</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              <i class="fa-solid fa-plus-circle"></i> Commit to Database
+            </button>
+          </form>
+        </section>
+
+        <!-- Live DB Notification Logs -->
+        <section class="content-panel logs-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-terminal"></i> Database Change Notification Log</h3>
+            <button id="clear-logs-btn" class="btn btn-icon" title="Clear logs">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+          <div class="terminal-container">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">event-stream@notify_order_change</span>
+            </div>
+            <div id="terminal-stream" class="terminal-body">
+              <div class="term-line system-line">[SYSTEM] Ready. Establishing connection...</div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Apt Real-Time Event Propagation System. Implemented using Database-Level Triggers and WebSocket Subscriptions.</p>
+    </footer>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>

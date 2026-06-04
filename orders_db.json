@@ -1,0 +1,47 @@
+{
+  "nextId": 7,
+  "orders": [
+    {
+      "id": 1,
+      "customer_name": "Alice Johnson",
+      "product_name": "Wireless Headphones",
+      "status": "shipped",
+      "updated_at": "2026-06-04T04:28:33.513Z"
+    },
+    {
+      "id": 2,
+      "customer_name": "Bob Smith",
+      "product_name": "Ergonomic Keyboard",
+      "status": "delivered",
+      "updated_at": "2026-06-04T04:28:51.928Z"
+    },
+    {
+      "id": 3,
+      "customer_name": "Charlie Brown",
+      "product_name": "UltraWide Monitor",
+      "status": "shipped",
+      "updated_at": "2026-06-04T04:28:48.642Z"
+    },
+    {
+      "id": 4,
+      "customer_name": "Mia White",
+      "product_name": "Leather Wallet",
+      "status": "pending",
+      "updated_at": "2026-06-04T04:28:38.804Z"
+    },
+    {
+      "id": 5,
+      "customer_name": "Mia White",
+      "product_name": "USB-C Hub",
+      "status": "pending",
+      "updated_at": "2026-06-04T04:28:55.536Z"
+    },
+    {
+      "id": 6,
+      "customer_name": "Nitin",
+      "product_name": "bluetooth",
+      "status": "shipped",
+      "updated_at": "2026-06-04T04:41:52.340Z"
+    }
+  ]
+}
